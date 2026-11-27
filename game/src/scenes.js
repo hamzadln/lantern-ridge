@@ -93,7 +93,7 @@ export function drawTitle(ctx, w, h, selected, clock) {
   ctx.fillText('Press 1, 2 or 3 to choose a sortie, or Enter to fly', cx, boxY + boxH + 40);
   ctx.fillStyle = 'rgba(190, 208, 222, 0.6)';
   ctx.font = `${Math.round(w * 0.013)}px ui-monospace, Menlo, monospace`;
-  ctx.fillText('Mouse flies the stick · W and S pitch · A and D roll · Shift and Ctrl are the throttle', cx, boxY + boxH + 66);
+  ctx.fillText('Mouse flies the stick · W climbs and S dives · A and D roll · Shift and Ctrl are the throttle', cx, boxY + boxH + 66);
 }
 
 /** The briefing, before the engine starts. */

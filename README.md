@@ -29,7 +29,7 @@ Everything is drawn on a canvas: the terrain from a seeded heightmap with a rive
 node serve.ts
 ```
 
-Then open <http://localhost:8080> and fly. The mouse is the stick, `W` and `S` pitch, `A` and `D` roll, `Shift` and `Ctrl` are the throttle, `C` changes between the chase and cockpit views, `Space` drops a parcel, `P` pauses.
+Then open <http://localhost:8080> and fly. The mouse is the stick; `W` climbs and `S` dives, `A` and `D` roll, `Shift` and `Ctrl` are the throttle, `C` changes between the chase and cockpit views, `Space` drops a parcel, `P` pauses.
 
 To hand it in, the program at the root of this repository copies the game and the screenshots into the output directory and writes the dossier:
 

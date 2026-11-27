@@ -96,15 +96,10 @@ export function stepFlight(plane, input, dt) {
   const drag = 0.00042 * plane.speed * plane.speed;
   plane.speed += (thrust - drag) * dt;
 
-  // The wing: lift falls off as the speed falls, and the nose follows.
+  // The wing: its lift falls away as the speed falls.
   const stallSpeed = PLANE.stallKnots / UNITS.knotsPerMetrePerSecond;
   plane.stallMargin = plane.speed / stallSpeed;
-  const liftRatio = clamp((plane.speed * plane.speed) / (stallSpeed * stallSpeed), 0, 1.35);
-  const lift = liftRatio * GRAVITY * Math.cos(plane.pitch);
-  const gravity = GRAVITY * Math.sin(plane.pitch);
-
-  // The net force on the aeroplane: up when the wing beats the weight.
-  const net = lift - gravity;
+  const liftRatio = clamp((plane.speed * plane.speed) / (stallSpeed * stallSpeed), 0, 1.2);
 
   if (wasOnGround) {
     // On the wheels: the aeroplane rolls, and the ground holds it down.
@@ -114,23 +109,28 @@ export function stepFlight(plane, input, dt) {
     const rolling = (0.08 + 0.9 * (1 - plane.throttle)) * dt;
     plane.speed *= 1 - Math.min(0.9, rolling);
     if (plane.throttle < 0.05 && plane.speed < 2) plane.speed = 0;
-    // The wheels leave the ground when the wing can carry the weight.
-    if (net > 0.85 * GRAVITY && plane.speed > 6) plane.onGround = false;
+    // The wheels leave the ground when the aeroplane is flying, not rolling.
+    if (plane.speed > 7 && plane.pitch > 0.05 && liftRatio > 0.92) plane.onGround = false;
   } else {
-    plane.verticalSpeed += net * dt;
+    // The pitch commands the flight path and the throttle commands the speed, so
+    // a pilot trades height for speed and speed for height with the stick alone.
+    const flying = Math.sin(plane.pitch) * plane.speed * 0.62 * Math.min(1, liftRatio);
+    plane.verticalSpeed += (flying - plane.verticalSpeed) * Math.min(1, dt * 3.2);
+    // Climbing costs speed, and diving makes it.
+    plane.speed -= Math.sin(plane.pitch) * GRAVITY * dt * 0.35;
     // A stall pulls the nose down and bleeds the speed.
-    if (liftRatio < 1 && plane.speed > 0) {
-      plane.verticalSpeed -= (1 - liftRatio) * 9 * dt;
-      plane.speed -= (1 - liftRatio) * 6 * dt;
-      plane.pitch -= (1 - liftRatio) * 0.5 * dt;
+    if (liftRatio < 1) {
+      plane.pitch -= (1 - liftRatio) * 0.6 * dt;
+      plane.verticalSpeed -= (1 - liftRatio) * 5 * dt;
+      plane.speed -= (1 - liftRatio) * 4 * dt;
     }
     plane.speed = Math.max(0, plane.speed);
-    plane.verticalSpeed = clamp(plane.verticalSpeed, -28, 16);
+    plane.verticalSpeed = clamp(plane.verticalSpeed, -28, 14);
     plane.y += plane.verticalSpeed * dt;
   }
 
   // The load on the wing, for the instruments.
-  const g = liftRatio > 0.05 ? liftRatio / Math.max(0.15, Math.cos(plane.pitch)) : 1;
+  const g = liftRatio > 0.05 ? liftRatio : 1;
   plane.gForce += (g - plane.gForce) * Math.min(1, dt * 6);
 
   // The fuel.

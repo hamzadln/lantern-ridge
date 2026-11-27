@@ -28,13 +28,16 @@ export function readInput(dt) {
   const k = (code) => keys.has(code);
 
   // The mouse is the stick when it has been moved; the keyboard overrides it.
-  const kbPitch = (k('ArrowDown') || k('KeyS') ? 1 : 0) - (k('ArrowUp') || k('KeyW') ? 1 : 0);
+  // Pitch is positive when the nose goes up: W and the arrow up climb, S and
+  // the arrow down dive, and the mouse is the stick with its nose up top.
+  const kbPitch = (k('ArrowUp') || k('KeyW') ? 1 : 0) - (k('ArrowDown') || k('KeyS') ? 1 : 0);
   const kbRoll = (k('ArrowRight') || k('KeyD') ? 1 : 0) - (k('ArrowLeft') || k('KeyA') ? 1 : 0);
   const kbYaw = (k('KeyE') ? 1 : 0) - (k('KeyQ') ? 1 : 0);
   const kbThrottle = (k('ShiftLeft') || k('ShiftRight') ? 1 : 0) - (k('ControlLeft') || k('ControlRight') ? 1 : 0);
 
   if (input.usingMouse) {
-    input.pitch = clampAxis(input.mouseY);
+    // The mouse is the stick: up is up, right is right.
+    input.pitch = -clampAxis(input.mouseY);
     input.roll = clampAxis(input.mouseX);
   } else {
     input.pitch = kbPitch;
