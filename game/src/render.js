@@ -354,6 +354,45 @@ export function drawRings(ctx, cam, rings, nextIndex) {
   }
 }
 
+/**
+ * The Kestrel's own nose and wing roots, seen from the pilot's seat: the cowl
+ * below the windscreen and the wings out to each side.
+ */
+export function drawCockpitFrame(ctx, plane, cam, w, h, panelTop) {
+  // The Kestrel is a low-wing single, so all the pilot sees of her is the cowl:
+  // a narrow nose at the bottom of the windscreen, with the spinner and the seam.
+  const noseY = panelTop - h * 0.012;
+  const halfW = w * 0.052;
+  ctx.fillStyle = PALETTE.hull;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.5 - halfW, noseY);
+  ctx.quadraticCurveTo(w * 0.5, noseY + h * 0.055, w * 0.5 + halfW, noseY);
+  ctx.closePath();
+  ctx.fill();
+  // The cowl's lip, and the seam down the nose.
+  ctx.fillStyle = PALETTE.trim;
+  ctx.beginPath();
+  ctx.ellipse(w * 0.5, noseY + h * 0.003, halfW * 0.92, h * 0.008, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(120, 132, 142, 0.75)';
+  ctx.lineWidth = Math.max(1, w * 0.0016);
+  ctx.beginPath();
+  ctx.moveTo(w * 0.5, noseY + h * 0.008);
+  ctx.lineTo(w * 0.5, noseY + h * 0.05);
+  ctx.stroke();
+  // The wing roots, just showing at each edge of the cowl.
+  ctx.fillStyle = PALETTE.hullShade;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(w * 0.5 + side * halfW, noseY - h * 0.002);
+    ctx.lineTo(w * 0.5 + side * w * 0.30, noseY - h * 0.028);
+    ctx.lineTo(w * 0.5 + side * w * 0.30, noseY + h * 0.006);
+    ctx.lineTo(w * 0.5 + side * halfW, noseY + h * 0.006);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
 /** The Kestrel, seen from behind: fuselage, wings, tail and its lit panel. */
 export function drawAircraft(ctx, cam, plane, scale) {
   const behind = 16;
@@ -364,61 +403,103 @@ export function drawAircraft(ctx, cam, plane, scale) {
   const q = project(px, py, pz, cam);
   if (!q) return;
 
-  const s = q.scale * 4.6;
+  const s = q.scale * 4.2;
   ctx.save();
   ctx.translate(q.sx, q.sy);
 
-  // The wings, swept back a little.
+  // The shadowed underside of the wing.
   ctx.fillStyle = PALETTE.hullShade;
   ctx.beginPath();
-  ctx.moveTo(-s * 1.15, 0);
-  ctx.lineTo(s * 1.15, 0);
-  ctx.lineTo(s * 0.78, -s * 0.30);
-  ctx.lineTo(-s * 0.78, -s * 0.30);
+  ctx.moveTo(-s * 1.18, s * 0.04);
+  ctx.lineTo(s * 1.18, s * 0.04);
+  ctx.lineTo(s * 0.86, -s * 0.26);
+  ctx.lineTo(-s * 0.86, -s * 0.26);
+  ctx.closePath();
+  ctx.fill();
+
+  // The wing's leading edge, catching the light.
+  ctx.strokeStyle = PALETTE.hull;
+  ctx.lineWidth = Math.max(1, s * 0.05);
+  ctx.beginPath();
+  ctx.moveTo(-s * 1.16, s * 0.03);
+  ctx.lineTo(s * 1.16, s * 0.03);
+  ctx.stroke();
+
+  // The tailplane.
+  ctx.fillStyle = PALETTE.hullShade;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.44, s * 0.36);
+  ctx.lineTo(s * 0.44, s * 0.36);
+  ctx.lineTo(s * 0.30, s * 0.56);
+  ctx.lineTo(-s * 0.30, s * 0.56);
   ctx.closePath();
   ctx.fill();
 
   // The fuselage.
   ctx.fillStyle = PALETTE.hull;
   ctx.beginPath();
-  ctx.ellipse(0, 0, s * 0.20, s * 0.52, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, s * 0.19, s * 0.50, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // The tailplane.
-  ctx.fillStyle = PALETTE.hullShade;
+  // The canopy: the glass, and the pilot's side of it.
+  ctx.fillStyle = 'rgba(36, 52, 66, 0.92)';
   ctx.beginPath();
-  ctx.moveTo(-s * 0.46, s * 0.34);
-  ctx.lineTo(s * 0.46, s * 0.34);
-  ctx.lineTo(s * 0.30, s * 0.56);
-  ctx.lineTo(-s * 0.30, s * 0.56);
-  ctx.closePath();
+  ctx.ellipse(0, -s * 0.20, s * 0.135, s * 0.17, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(220, 232, 240, 0.5)';
+  ctx.lineWidth = Math.max(1, s * 0.02);
+  ctx.stroke();
+
+  // The engine cowl, and the propeller turning in front of it.
+  ctx.fillStyle = PALETTE.trim;
+  ctx.beginPath();
+  ctx.ellipse(0, -s * 0.44, s * 0.16, s * 0.09, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(230, 236, 240, 0.45)';
+  ctx.lineWidth = Math.max(1, s * 0.03);
+  ctx.beginPath();
+  ctx.ellipse(0, -s * 0.56, s * 0.26, s * 0.05, 0, 0, Math.PI * 2);
+  ctx.stroke();
 
   // The fin, with the stripe.
   ctx.fillStyle = PALETTE.trim;
   ctx.beginPath();
-  ctx.moveTo(-s * 0.07, s * 0.40);
-  ctx.lineTo(s * 0.07, s * 0.40);
-  ctx.lineTo(s * 0.04, s * 0.66);
-  ctx.lineTo(-s * 0.04, s * 0.66);
+  ctx.moveTo(-s * 0.065, s * 0.42);
+  ctx.lineTo(s * 0.065, s * 0.42);
+  ctx.lineTo(s * 0.035, s * 0.68);
+  ctx.lineTo(-s * 0.035, s * 0.68);
   ctx.closePath();
   ctx.fill();
 
-  // The propeller, a blur at the nose.
-  ctx.strokeStyle = 'rgba(230, 236, 240, 0.5)';
-  ctx.lineWidth = Math.max(1, s * 0.035);
+  // The lift struts, from the fuselage to the wing.
+  ctx.strokeStyle = PALETTE.hullShade;
+  ctx.lineWidth = Math.max(1, s * 0.028);
   ctx.beginPath();
-  ctx.ellipse(0, -s * 0.55, s * 0.30, s * 0.06, 0, 0, Math.PI * 2);
+  ctx.moveTo(-s * 0.12, s * 0.08);
+  ctx.lineTo(-s * 0.62, s * 0.02);
+  ctx.moveTo(s * 0.12, s * 0.08);
+  ctx.lineTo(s * 0.62, s * 0.02);
   ctx.stroke();
 
+  // The navigation lamps: red to port, green to starboard, white at the tail.
+  const lamp = (x, y, colour, radius) => {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  lamp(-s * 1.16, s * 0.02, '#e2686f', Math.max(1, s * 0.045));
+  lamp(s * 1.16, s * 0.02, '#52c98a', Math.max(1, s * 0.045));
+  lamp(0, s * 0.66, '#f3f7fb', Math.max(1, s * 0.035));
+
   // The lit instrument panel, seen through the canopy.
-  ctx.fillStyle = 'rgba(10, 14, 18, 0.85)';
+  ctx.fillStyle = 'rgba(10, 14, 18, 0.9)';
   ctx.beginPath();
-  ctx.ellipse(0, -s * 0.30, s * 0.16, s * 0.12, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -s * 0.30, s * 0.13, s * 0.10, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = PALETTE.panelGlow;
   ctx.beginPath();
-  ctx.arc(0, -s * 0.30, Math.max(1, s * 0.035), 0, Math.PI * 2);
+  ctx.arc(0, -s * 0.30, Math.max(1, s * 0.03), 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();

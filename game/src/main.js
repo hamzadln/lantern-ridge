@@ -8,7 +8,7 @@
 import { PLANE, UNITS, WORLD } from './config.js';
 import { createAircraft, resetToField, stepFlight } from './aircraft.js';
 import { buildTerrain, FIELD_HEIGHT, heightAt, onRunway } from './terrain.js';
-import { drawAircraft, drawAircraftShadow, drawClouds, drawGround, drawRings, drawRunwayLights, drawRunwayMarkings, drawSky } from './render.js';
+import { drawAircraft, drawAircraftShadow, drawClouds, drawCockpitFrame, drawGround, drawRings, drawRunwayLights, drawRunwayMarkings, drawSky } from './render.js';
 import { drawPanel } from './instruments.js';
 import { drawChaseReadouts, drawHud } from './hud.js';
 import { bindControls, input, readInput, wasPressed } from './input.js';
@@ -126,9 +126,9 @@ function camera() {
     };
   }
   return {
-    x: plane.x - Math.sin(plane.heading) * 46,
-    y: plane.y + 13,
-    z: plane.z - Math.cos(plane.heading) * 46,
+    x: plane.x - Math.sin(plane.heading) * 34,
+    y: plane.y + 9.5,
+    z: plane.z - Math.cos(plane.heading) * 34,
     heading: plane.heading,
     pitch: -0.12,
     cx: state.width / 2,
@@ -225,6 +225,7 @@ function draw() {
     if (state.view === 'cockpit') {
       const panel = drawPanel(ctx, state.plane, w, h, state.mission);
       panelTop = panel.top;
+      drawCockpitFrame(ctx, state.plane, cam, w, h, panelTop);
       drawHud(ctx, state.plane, w / 2, panelTop * 0.52, w, panelTop);
     } else {
       drawChaseReadouts(ctx, state.plane, w, h);
